@@ -1,0 +1,154 @@
+/* =========================
+   SITE HEADER
+========================= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0)
+  );
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.header{
+  background: var(--surface-alt);
+  backdrop-filter: blur(14px);
+
+  border-bottom: 1px solid var(--border);
+}
+/* =========================
+   HEADER LAYOUT
+========================= */
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 60px;
+  padding: 0.9rem 1rem;
+}
+
+.header-bottom {
+  padding: 0 1rem 0.85rem;
+  background: transparent;
+}
+
+/* =========================
+   HEADER GROUPS
+========================= */
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.site-header .logo-con {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* =========================
+   BRAND
+========================= */
+
+.brand {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+/* optional logo icon/svg */
+.logo {
+  width: 20px;
+  height: 20px;
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* =========================
+   ICON BUTTONS
+   (extends .icon-btn from buttons.css)
+========================= */
+
+.site-header .icon-btn {
+  position: relative;
+
+  box-shadow: var(--shadow-sm);
+}
+
+.site-header .icon-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* =========================
+   CART BUTTON
+========================= */
+
+.cart-btn {
+  position: relative;
+}
+
+/* badge */
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+
+  background: var(--primary);
+  color: white;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 480px) {
+  .header-top {
+    padding: 0.8rem 0.9rem;
+  }
+
+  .header-bottom {
+    padding: 0 0.9rem 0.75rem;
+  }
+
+  .brand {
+    font-size: 1.05rem;
+  }
+
+  .site-header .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}

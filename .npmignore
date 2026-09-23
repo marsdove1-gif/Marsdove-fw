@@ -1,0 +1,20 @@
+.git
+.github
+node_modules
+coverage
+*.log
+.DS_Store
+
+# Demo/application files are not part of the public framework package.
+main.js
+index.html
+sw.js
+vercel.json
+sitemap.xml
+robots.txt
+src/app.js
+src/pages/
+src/data/
+src/guards/
+src/runtime/
+src/services/

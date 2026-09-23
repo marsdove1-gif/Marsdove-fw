@@ -1,0 +1,64 @@
+{
+  "name": "marsdove-framework",
+  "version": "2.1.0",
+  "private": false,
+  "description": "A browser-native JavaScript framework with a configurable design system, router, state management, plugins, and optional server-side SEO support.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "check": "node scripts/check.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "keywords": [
+    "framework",
+    "dom",
+    "components",
+    "router",
+    "store",
+    "plugins",
+    "browser-native",
+    "ecommerce"
+  ],
+  "author": "Marsdove",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./ecommerce": "./src/plugins/ecommerce/index.js",
+    "./server": "./server/createServer.js",
+    "./styles.css": "./styles/core.css",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://github.com/marsdove1-gif/Marsdove",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marsdove1-gif/Marsdove.git"
+  },
+  "bugs": {
+    "url": "https://github.com/marsdove1-gif/Marsdove/issues"
+  },
+  "files": [
+    "src/index.js",
+    "src/framework/",
+    "src/components/",
+    "src/router/",
+    "src/plugins/ecommerce/",
+    "src/services/",
+    "src/helpers/",
+    "src/runtime/",
+    "src/data/",
+    "server/",
+    "styles/",
+    "README.md",
+    "FRAMEWORK.md",
+    "SERVER.md",
+    "NPM.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

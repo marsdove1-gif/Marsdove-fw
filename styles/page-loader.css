@@ -1,0 +1,72 @@
+/* Hidden loaders must never cover the application. The author stylesheet overrides the browser's default [hidden] rule, so keep this explicit. */
+.page-loader[hidden] {
+  display: none !important;
+}
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(
+    255,
+    255,
+    255,
+    0.96
+  );
+
+  backdrop-filter: blur(4px);
+}
+
+.page-loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 18px;
+}
+
+.page-loader-logo {
+  width: 90px;
+  height: auto;
+
+  animation:
+    loaderPulse
+    1.4s ease-in-out
+    infinite;
+}
+
+.page-loader-text {
+  font-size: 14px;
+  font-weight: 600;
+
+  color: var(
+    --text-color,
+    #222
+  );
+
+  letter-spacing: .5px;
+}
+
+@keyframes loaderPulse {
+
+  0% {
+    opacity: .5;
+    transform: scale(.95);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: .5;
+    transform: scale(.95);
+  }
+}

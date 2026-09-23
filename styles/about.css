@@ -1,0 +1,230 @@
+/* =========================
+   ABOUT PAGE
+========================= */
+
+.about-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.about-page .hero-card {
+  min-height: 340px;
+}
+/* =========================
+   PAGE HERO
+========================= */
+
+.about-page .hero-card,
+.contact-page .hero-card,
+.custom-order-page .hero-card {
+  min-height: 260px;
+
+  border-radius: var(--radius-lg);
+
+  background: linear-gradient(
+    135deg,
+    var(--secondary),
+    white
+  );
+
+  border: 1px solid var(--border);
+}
+
+.about-page #hero-h,
+.contact-page #hero-h,
+.custom-order-page #hero-h {
+  color: var(--primary-dark);
+}
+
+.about-page #hero-t,
+.contact-page #hero-t,
+.custom-order-page #hero-t {
+  color: var(--text-light);
+}
+
+.about-page .hero-btn,
+.contact-page .hero-btn,
+.custom-order-page .hero-btn {
+  background: var(--primary);
+  color: white;
+}
+
+/* =========================
+   SHARED CARDS
+========================= */
+
+.service-card,
+.stat-card,
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+
+/* =========================
+   ICON WRAPS
+========================= */
+
+.service-card-icon-wrap,
+.contact-card-icon-wrap {
+  width: 48px;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--primary);
+}
+
+.service-card-icon,
+.contact-card-icon {
+  font-size: 1.2rem;
+}
+
+
+/* =========================
+   CARD CONTENT
+========================= */
+
+.service-card-content,
+.contact-card-content,
+.stat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.service-card-description,
+.contact-card-value,
+.stat-card-label {
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+
+/* =========================
+   STAT CARD
+========================= */
+
+.stat-card {
+  text-align: center;
+  align-items: center;
+}
+
+.stat-card-value {
+  color: var(--primary);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: var(--font-weight-bold);
+}
+
+
+/* =========================
+   FOUNDER SECTION
+========================= */
+
+.founder-section {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.founder-image {
+  width: 100%;
+  max-height: 420px;
+
+  object-fit: cover;
+  aspect-ratio: 1 / 1;
+
+  border-radius: var(--radius-lg);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.founder-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.founder-role {
+  color: var(--primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.founder-story {
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+
+/* =========================
+   GRIDS
+========================= */
+
+.services-grid,
+.stats-grid,
+.contact-grid {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.services-grid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(220px, 1fr)
+  );
+}
+
+.stats-grid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(160px, 1fr)
+  );
+}
+
+.contact-grid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(220px, 1fr)
+  );
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (min-width: 768px) {
+  .about-page {
+    gap: calc(var(--space-xl) * 1.2);
+  }
+
+  .founder-section {
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+}
+
+
+
+.contact-card.clickable,
+.contact-card-link {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.contact-card.clickable:hover,
+.contact-card-link:hover {
+  transform: translateY(-2px);
+}

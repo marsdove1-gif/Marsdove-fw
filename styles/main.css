@@ -1,0 +1,6 @@
+/* Marsdove demo application styles. Core framework CSS is loaded by createApp(). */
+@import "./ecommerce.css";
+@import "./header.css";
+@import "./footer.css";
+@import "./pages/home.css";
+@import "./about.css";

@@ -1,0 +1,112 @@
+/* =========================
+   LIST
+========================= */
+
+.list {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+/* =========================
+   LIST ITEM
+========================= */
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 14px 16px;
+
+  border-radius: 16px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.list-item:hover {
+  background:
+    rgba(255,255,255,0.04);
+}
+
+.list-item:active {
+  transform: scale(0.98);
+}
+
+.list-item.is-selected {
+  background:
+    rgba(255,255,255,0.08);
+}
+
+/* =========================
+   START
+========================= */
+
+.list-item-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.list-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* =========================
+   END
+========================= */
+
+.list-item-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+/* =========================
+   LIST CONTENT
+========================= */
+
+.list-content {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.list-title {
+  font-size: 15px;
+  font-weight: 500;
+
+  line-height: 1.3;
+}
+
+.list-subtitle {
+  margin-top: 4px;
+
+  font-size: 13px;
+
+  line-height: 1.4;
+
+  opacity: 0.7;
+}

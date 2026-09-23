@@ -1,0 +1,76 @@
+/* =========================
+    FEEDBACK / TOAST
+========================= */
+
+.feedback {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  z-index: 99999;
+
+  min-width: 280px;
+  max-width: 420px;
+
+  padding: var(--space-md);
+  border-radius: 10px;
+
+  font-size: var(--font-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-md);
+
+  color: #fff;
+
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  animation: feedback-slide-in 0.25s ease;
+  transition: all 0.2s ease;
+}
+
+/* =========================
+    SUCCESS
+========================= */
+.feedback.success {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: var(--surface);
+  box-shadow: 0 10px 30px rgba(34, 197, 94, 0.12);
+}
+
+/* =========================
+    ERROR
+========================= */
+.feedback.error {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #fee2e2;
+  box-shadow: 0 10px 30px rgba(220, 38, 38, 0.12);
+}
+
+/* =========================
+    INFO
+========================= */
+.feedback.info {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: #dbeafe;
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.12);
+}
+
+/* =========================
+    ANIMATION
+========================= */
+@keyframes feedback-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- =========================
+       CORE CONFIG
+  ========================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+
+  <!-- =========================
+       PWA / THEME
+  ========================== -->
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-title" content="Marsdove" />
+
+  <link rel="manifest" href="/images/icons/site.webmanifest" />
+
+  <!-- =========================
+       FAVICONS
+  ========================== -->
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/icons/favicon-96x96.png" />
+  <link rel="icon" type="image/svg+xml" href="/images/icons/favicon.svg" />
+  <link rel="shortcut icon" href="/images/icons/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/icons/apple-touch-icon.png" />
+
+  <!-- =========================
+       FONTS
+  ========================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+
+  <!-- =========================
+       ICON LIBRARY
+  ========================== -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- =========================
+       STYLES (IMPORTANT: KEEP IN HEAD)
+  ========================== -->
+ 
+  
+
+  <style>
+    .md-boot-screen{min-height:100vh;display:grid;place-items:center;font:500 16px/1.5 system-ui,sans-serif;color:#111827;padding:24px;text-align:center}
+  </style>
+
+  <!-- =========================
+       STRUCTURED DATA
+  ========================== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FurnitureStore",
+    "name": "Marsdove",
+    "url": "https://marsfing.vercel.app/",
+    "logo": "https://marsfing.vercel.app/images/icons/web-app-manifest-512x512.png",
+    "description": "Premium custom furniture and interior solutions in Nigeria.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "NG"
+    },
+    "sameAs": []
+  }
+  </script>
+</head>
+
+<body>
+  <!-- App Mount -->
+  <div id="root">
+    <main class="md-boot-screen" aria-live="polite">
+      <p>Loading Marsdove…</p>
+    </main>
+  </div>
+
+  <!-- =========================
+       SCRIPTS (LOAD LAST)
+  ========================== -->
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!sitemap.xml|robots.txt|images|favicon.ico|site.webmanifest).*)",
+      "destination": "/"
+    }
+  ]
+}
