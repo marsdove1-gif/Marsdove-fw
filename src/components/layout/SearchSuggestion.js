@@ -4,7 +4,7 @@ import ProductSuggestion from "./ProductSuggestion.js";
 import { reactive } from "../../helpers/reactive.js";
 
 export default function SearchSuggestions() {
-  return reactive("ui.searchResults", (results = []) => {
+  return reactive("ui.search.results", (results = []) => {
     if (!results.length) return null;
 
     return Div(

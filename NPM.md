@@ -58,8 +58,10 @@ const app = createApp({
 
 ## Router
 
+Each `createApp()` receives an isolated router instance at `app.router`. For advanced use, `createRouter()` can create additional independent routers. The legacy exported `Router` remains available as a default singleton.
+
 ```js
-import { createApp, Router, Div } from "marsdove-framework";
+import { createApp, Div } from "marsdove-framework";
 
 const app = createApp({ name: "Docs" });
 app.mount();
@@ -69,12 +71,12 @@ Router.register("/", () => Div({}, "Home"), {
   description: "The home page."
 });
 
-Router.register("/about", () => Div({}, "About"), {
+app.router.register("/about", () => Div({}, "About"), {
   title: "About | Docs",
   description: "About this application."
 });
 
-Router.start();
+app.router.start();
 ```
 
 ## E-commerce plugin

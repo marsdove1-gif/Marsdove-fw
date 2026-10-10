@@ -90,6 +90,8 @@ app.mount("#root");
 
 A plugin exposes `install(app, options)` and can provide services, register runtime behavior, or load its own styles/components. Installing a plugin is explicit and idempotent.
 
+Each app also owns its router and event bus (`app.router`, `app.events`), so multiple framework instances can coexist without sharing navigation or core events. `Router` remains available as a compatibility singleton, and `createRouter()` creates an isolated router when needed.
+
 ## Components
 
 Core components are prop-driven. They do not fetch data and do not know your backend schema.

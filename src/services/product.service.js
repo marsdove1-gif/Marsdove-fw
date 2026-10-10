@@ -32,7 +32,7 @@ function buildProductFormData(
       if (
         value &&
         typeof value === "object" &&
-        !(value instanceof File)
+        !(typeof File !== "undefined" && value instanceof File)
       ) {
         formData.append(
           key,
@@ -65,7 +65,7 @@ function buildProductFormData(
       }
 
       else if (
-        image instanceof File
+        typeof File !== "undefined" && image instanceof File
       ) {
         newImages.push(
           image
@@ -113,21 +113,24 @@ export const productService = {
   },
 
   getById(id) {
+    if (id === undefined || id === null || String(id).trim() === "") throw new Error("[ProductService] Invalid product id");
     return apiClient.get(
-      `/api/products/${id}`
+      `/api/products/${encodeURIComponent(String(id))}`
     );
   },
 
   update(id, data) {
+    if (id === undefined || id === null || String(id).trim() === "") throw new Error("[ProductService] Invalid product id");
     return apiClient.patch(
-      `/api/products/${id}`,
+      `/api/products/${encodeURIComponent(String(id))}`,
       buildProductFormData(data)
     );
   },
 
   remove(id) {
+    if (id === undefined || id === null || String(id).trim() === "") throw new Error("[ProductService] Invalid product id");
     return apiClient.delete(
-      `/api/products/${id}`
+      `/api/products/${encodeURIComponent(String(id))}`
     );
   }
 };

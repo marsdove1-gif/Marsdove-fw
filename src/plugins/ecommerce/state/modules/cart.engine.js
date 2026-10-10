@@ -136,6 +136,14 @@ export const cartEngine = {
 
   async add(product, qty = 1) {
 
+    if (!product || typeof product !== "object" || !product.slug) {
+      throw new TypeError("[CartEngine] add(product, qty) requires a product with a slug");
+    }
+    const quantity = Number(qty);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new RangeError("[CartEngine] Quantity must be a positive integer");
+    }
+
     set("ui.loading", {
       active: true,
       action: "Updating cart..."
@@ -143,7 +151,7 @@ export const cartEngine = {
 
     try {
       if (this.isLoggedIn()) {
-        await CartService.add(getProductId(product), qty);
+        await CartService.add(getProductId(product), quantity);
         return await this.sync();
       }
 
@@ -156,14 +164,14 @@ export const cartEngine = {
       const updated = exists
         ? items.map(item =>
             item.slug === product.slug
-              ? { ...item, qty: Number(item.qty) + qty }
+              ? { ...item, qty: Number(item.qty || 0) + quantity }
               : item
           )
-        : [...items, { ...product, qty }];
+        : [...items, { ...product, qty: quantity }];
 
       set("cart.items", updated);
 
-      emit("cart:add", { product, qty });
+      emit("cart:add", { product, qty: quantity });
 
       return updated;
 
@@ -189,7 +197,10 @@ export const cartEngine = {
     });
 
     const item = this.getItem(slug);
-    if (!item) return;
+    if (!item) {
+      set("ui.loading", { active: false, action: "" });
+      return this.getItems();
+    }
 
     try {
       if (this.isLoggedIn()) {
@@ -253,7 +264,10 @@ export const cartEngine = {
     });
 
     const item = this.getItem(slug);
-    if (!item) return;
+    if (!item) {
+      set("ui.loading", { active: false, action: "" });
+      return this.getItems();
+    }
 
     try {
       if (this.isLoggedIn()) {

@@ -24,9 +24,9 @@ export function registerRoutes() {
     if (meta.redirect) { Router.register(meta.path, () => null, { redirect: meta.redirect }); continue; }
     const page = pages[meta.path];
     if (!page) continue;
-    let render = page;
-    if (guarded.has(meta.path)) render = ctx => authGuard(page)(ctx);
-    if (admin.has(meta.path)) render = ctx => adminGuard(page)(ctx);
-    Router.register(meta.path, render, { ...meta, layout: Layout });
+    const guards = [];
+    if (guarded.has(meta.path)) guards.push(authGuard);
+    if (admin.has(meta.path)) guards.push(adminGuard);
+    Router.register(meta.path, page, { ...meta, guards, layout: Layout });
   }
 }

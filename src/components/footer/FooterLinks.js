@@ -1,7 +1,6 @@
 import Div from "../Div.js";
 import Link from "../Link.js";
 import Paragraph from "../typography/Paragraph.js";
-import {auth} from "../../plugins/ecommerce/state/modules/auth.js";
 
 export default function FooterLinks() {
   return Div(
@@ -22,7 +21,7 @@ export default function FooterLinks() {
 
     Link(
       {
-        href: "/admin",
+        href: "/shop",
         className: "footer-link"
       },
       "Shop"
@@ -30,7 +29,7 @@ export default function FooterLinks() {
 
     Link(
       {
-        href: "/wishlist",
+        href: "/cart",
         className: "footer-link"
       },
       "Cart"
@@ -40,8 +39,7 @@ export default function FooterLinks() {
     Link(
       {
         href: "/about",
-        className: "footer-link",
-        onClick:()=>auth.logout()
+        className: "footer-link"
       },
       "About Us"
     )

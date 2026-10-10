@@ -1,9 +1,9 @@
 import { createStore } from "./store.js";
-import { Events } from "./events.js";
+import { createEvents } from "./events.js";
 import { PluginManager } from "./plugin.js";
 import { loadStyles } from "./styles.js";
 import { Dom } from "../components/helpers/dom.js";
-import { Router } from "../router/md-router.js";
+import { createRouter } from "../router/md-router.js";
 
 const DEFAULTS = {
   name: "App",
@@ -16,11 +16,13 @@ const DEFAULTS = {
 export function createApp(options = {}) {
   const config = { ...DEFAULTS, ...options };
   const appStore = options.store || createStore(config.initialState || {}, config.store || {});
+  const appEvents = createEvents();
+  const appRouter = config.router === false ? null : (config.router && typeof config.router.register === "function" ? config.router : createRouter());
   const app = {
     config,
-    events: Events,
+    events: appEvents,
     store: appStore,
-    router: config.router === false ? null : Router,
+    router: appRouter,
     plugins: null,
     root: null,
 

@@ -23,6 +23,8 @@ function create(name, options = {}) {
 }
 
 function get(name) { return forms.get(name) || create(name); }
+function has(name) { return forms.has(name); }
+function remove(name) { return forms.delete(name); }
 function getValue(name, field) { return get(name).values?.[field]; }
 function setValue(name, field, value) {
   const model = get(name);
@@ -54,6 +56,15 @@ function validate(name) {
 function subscribe(name, callback) { const model = get(name); model.subscribers.add(callback); return () => model.subscribers.delete(callback); }
 function watch(name, field, callback) { return Events.on(`form:${name}:${field}`, callback); }
 function reset(name, values) {
+  if (name === undefined || name === null || name === "") {
+    forms.forEach(model => {
+      model.values = clone(model.initialValues);
+      model.errors = {};
+      model.touched = {};
+      model.subscribers.forEach(fn => fn(undefined, model));
+    });
+    return;
+  }
   const model = get(name);
   model.values = clone(values ?? model.initialValues);
   model.errors = {};
@@ -67,4 +78,4 @@ async function submit(name, onSubmit) {
   return { ok: true, values: clone(model.values), result };
 }
 
-export const formStore = { create, get, getValue, setValue, setError, validate, subscribe, watch, reset, submit };
+export const formStore = { create, get, has, remove, getValue, setValue, setError, validate, subscribe, watch, reset, submit };

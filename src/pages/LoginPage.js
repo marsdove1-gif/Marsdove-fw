@@ -20,7 +20,7 @@ export default function LoginPage() {
     const result =
       await authService.login(data);
 
-    auth.login(result);
+    await auth.login(result);
 
     ui.success(
       result.message ||

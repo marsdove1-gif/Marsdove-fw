@@ -10,7 +10,7 @@ import { cart } from "./state/modules/cart.js";
 import { reactive } from "../../framework/reactive.js";
 
 export default function EcommerceProductCard(product = {}, options = {}) {
-  return reactive("items", () => {
+  return reactive("cart.items", () => {
     const slug = product.slug;
     const inStock = Number(product.stock || 0) > 0;
     const existing = slug ? cart.getItem(slug) : null;

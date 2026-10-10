@@ -8,7 +8,7 @@ export async function resolveSEO(pathname, options = {}) {
 
   if (meta.data === "product" && options.apiUrl && params.slug) {
     try {
-      const response = await fetch(`${options.apiUrl.replace(/\/$/, "")}/api/products/${encodeURIComponent(params.slug)}`);
+      const response = await fetch(`${options.apiUrl.replace(/\/$/, "")}/api/products/${encodeURIComponent(params.slug)}`, { signal: AbortSignal.timeout(options.timeout ?? 5000) });
       if (response.ok) {
         const body = await response.json();
         ctx.product = body?.data?.data ?? body?.data ?? body?.product ?? body ?? null;

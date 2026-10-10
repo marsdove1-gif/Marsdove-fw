@@ -47,10 +47,17 @@ function resolveRoot(scope) {
   return null;
 }
 
+function disposeTree(node) {
+  if (!node) return;
+  try { node.__mdDispose?.(); } catch (error) { console.warn("Marsdove: component cleanup failed", error); }
+  if (node.childNodes) [...node.childNodes].forEach(disposeTree);
+}
+
 export const swapPage = (page, scope = "#root") => {
   if (!(page instanceof Node)) throw new TypeError("DOM.swapPage: page must be a DOM Node");
   const target = resolveRoot(scope);
   if (!target) throw new Error(`DOM.swapPage: target not found: ${scope}`);
+  [...target.childNodes].forEach(disposeTree);
   target.replaceChildren(page);
   _DOM.root = target;
   _DOM.app = page;

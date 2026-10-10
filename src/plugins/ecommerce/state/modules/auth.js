@@ -1,14 +1,19 @@
 import { forms } from "./forms.js";
 
 const storage = typeof localStorage !== "undefined" ? localStorage : null;
+function readUser() {
+  if (!storage) return null;
+  try { return JSON.parse(storage.getItem("md-user") || "null"); } catch { return null; }
+}
 
 export const auth = {
-  user: storage ? JSON.parse(storage.getItem("md-user") || "null") : null,
+  user: readUser(),
   token: storage ? storage.getItem("md-token") || null : null,
 
   async login(data = {}) {
-    const token = data?.data?.token;
-    const user = data?.data?.user;
+    const payload = data?.data ?? data ?? {};
+    const token = payload?.token ?? data?.token ?? null;
+    const user = payload?.user ?? data?.user ?? null;
     storage?.setItem("md-token", token || "");
     storage?.setItem("md-user", JSON.stringify(user));
     this.user = user;
@@ -22,7 +27,8 @@ export const auth = {
   },
 
   register(data = {}) {
-    const user = data?.data;
+    const payload = data?.data ?? data ?? {};
+    const user = payload?.user ?? payload;
     storage?.setItem("md-user", JSON.stringify(user));
     this.user = user;
     forms.reset();
@@ -42,7 +48,8 @@ export const auth = {
   getUser() {
     if (this.user) return this.user;
     const user = storage?.getItem("md-user");
-    return user ? JSON.parse(user) : null;
+    if (!user) return null;
+    try { return JSON.parse(user); } catch { return null; }
   },
   getToken() { return this.token || storage?.getItem("md-token") || null; },
   get isAdmin() { return this.getUser()?.role === "admin"; }

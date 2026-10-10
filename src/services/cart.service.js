@@ -11,12 +11,16 @@ return (
 }
 return productId; }
 function assertId(id) {
-if (!id) {
-throw new Error(
-  "[CartService] Invalid productId"
-);
+if (id === undefined || id === null || String(id).trim() === "") {
+throw new Error("[CartService] Invalid productId");
 }
-return id; }
+return String(id); }
+
+function normalizeQty(qty) {
+  const value = Number(qty);
+  if (!Number.isInteger(value) || value < 1) throw new Error("[CartService] Quantity must be a positive integer");
+  return value;
+}
 export const CartService = {
 get() {
 return apiClient.get(
@@ -33,10 +37,10 @@ const id =
   
   
 return apiClient.post(
-  `/api/cart/${id}`,
+  `/api/cart/${encodeURIComponent(id)}`,
   {
     qty:
-      Number(qty) || 1
+      normalizeQty(qty)
   }
 );
 },
@@ -49,10 +53,10 @@ const id =
   );
 
 return apiClient.patch(
-  `/api/cart/${id}`,
+  `/api/cart/${encodeURIComponent(id)}`,
   {
     qty:
-      Number(qty) || 1
+      normalizeQty(qty)
   }
 );
 },
@@ -65,7 +69,7 @@ const id =
   );
 
 return apiClient.delete(
-  `/api/cart/${id}`
+  `/api/cart/${encodeURIComponent(id)}`
 );
 },
 clear() {

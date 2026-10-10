@@ -6,9 +6,9 @@ export const forms = {
     return formStore.create(name, config);
   },
   get(name = "") { return name ? formStore.get(name) : null; },
-  exists(name = "") { return !!formStore.get(name); },
-  remove(name = "") { return formStore.reset(name, {}); },
-  reset(name = "") { return formStore.reset(name); },
+  exists(name = "") { return !!name && formStore.has(name); },
+  remove(name = "") { return !!name && formStore.remove(name); },
+  reset(name) { return formStore.reset(name); },
 
   setValue(form, field, value) { return formStore.setValue(form, field, value); },
   getValue(form, field) { return formStore.getValue(form, field); },
@@ -28,6 +28,7 @@ export const forms = {
   validateField(form, field) {
     const model = formStore.get(form);
     for (const rule of [].concat(model.validators?.[field] || [])) {
+      if (typeof rule !== "function") continue;
       const result = rule(model.values[field], model.values);
       if (result !== true) { formStore.setError(form, field, result); return result; }
     }

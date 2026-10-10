@@ -1,5 +1,6 @@
 export async function api(url, options = {}) {
-  const token = localStorage.getItem("md-token");
+  let token = null;
+  try { token = typeof localStorage !== "undefined" ? localStorage.getItem("md-token") : null; } catch { token = null; }
   
   const headers = {
     ...(options.headers || {})

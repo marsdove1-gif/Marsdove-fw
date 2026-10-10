@@ -1,4 +1,4 @@
-import { Events } from "./events.js";
+import { createEvents } from "./events.js";
 
 function clone(value) {
   if (value === undefined) return undefined;
@@ -14,6 +14,9 @@ function readPath(source, path) {
 
 function writePath(source, path, value) {
   const keys = path.split(".");
+  if (keys.some(key => key === "__proto__" || key === "prototype" || key === "constructor")) {
+    throw new Error("Unsafe store path");
+  }
   let target = source;
 
   keys.slice(0, -1).forEach(key => {
@@ -27,13 +30,16 @@ function writePath(source, path, value) {
 export function createStore(initialState = {}, options = {}) {
   const state = clone(initialState) || {};
   const subscribers = new Set();
+  const events = createEvents();
   const storageKey = options.storageKey || null;
   const persistPaths = new Set(options.persist || []);
 
   if (storageKey && typeof localStorage !== "undefined") {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (saved && typeof saved === "object") Object.assign(state, saved);
+      if (saved && typeof saved === "object") {
+        for (const [path, value] of Object.entries(saved)) writePath(state, path, value);
+      }
     } catch (error) {
       console.warn(`[store] Failed to restore ${storageKey}`, error);
     }
@@ -51,18 +57,22 @@ export function createStore(initialState = {}, options = {}) {
     timer = setTimeout(() => {
       const snapshot = {};
       persistPaths.forEach(path => { writePath(snapshot, path, clone(readPath(state, path))); });
-      localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      } catch (error) {
+        console.warn(`[store] Failed to persist ${storageKey}`, error);
+      }
     }, 0);
   }
 
   function notify(path, value) {
     subscribers.forEach(subscriber => {
-      if (!subscriber.path || path === subscriber.path || path.startsWith(`${subscriber.path}.`) || subscriber.path.startsWith(`${path}.`)) {
+      if (!subscriber.path || path === "*" || path === subscriber.path || path.startsWith(`${subscriber.path}.`) || subscriber.path.startsWith(`${path}.`)) {
         subscriber.callback(value, state, path);
       }
     });
-    Events.emit("store:update", { path, value, state });
-    Events.emit(`store:${path}`, { path, value, state });
+    events.emit("store:update", { path, value, state });
+    events.emit(`store:${path}`, { path, value, state });
   }
 
   const store = {
@@ -90,12 +100,13 @@ export function createStore(initialState = {}, options = {}) {
         callback = path;
         path = null;
       }
+      if (typeof callback !== "function") throw new TypeError("store.subscribe(path, callback) requires a function");
       const subscriber = { path, callback };
       subscribers.add(subscriber);
       return () => subscribers.delete(subscriber);
     },
     watch(path, callback) {
-      return Events.on(`store:${path}`, callback);
+      return events.on(`store:${path}`, callback);
     },
     reset(nextState = initialState) {
       Object.keys(state).forEach(key => delete state[key]);
@@ -103,7 +114,11 @@ export function createStore(initialState = {}, options = {}) {
       notify("*", state);
     },
     clearPersisted() {
-      if (storageKey && typeof localStorage !== "undefined") localStorage.removeItem(storageKey);
+      clearTimeout(timer);
+      timer = null;
+      if (storageKey && typeof localStorage !== "undefined") {
+        try { localStorage.removeItem(storageKey); } catch {}
+      }
     }
   };
 

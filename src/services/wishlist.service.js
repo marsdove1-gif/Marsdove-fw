@@ -22,7 +22,7 @@ export const WishlistService = {
   toggle(productId) {
 
     return apiClient.post(
-      `/api/wishlist/${productId}`
+      `/api/wishlist/${encodeURIComponent(productId)}`
     );
   },
 
