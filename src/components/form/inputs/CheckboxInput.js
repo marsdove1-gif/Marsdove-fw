@@ -1,7 +1,7 @@
 import Div from "../../Div.js";
 
 import { _$ }
-  from "../../helpers/dom.js";
+  from "../../../utils/dom.js";
 
 import Checkbox
   from "./Checkbox.js";

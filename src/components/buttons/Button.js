@@ -1,43 +1,16 @@
-import { _$ } from "../helpers/dom.js";
+import { _$ } from "../../utils/dom.js";
 
-/**
- * Base button primitive.
- * Variants and sizes are CSS contracts; behavior is entirely prop-driven.
- */
+/** Native button element. Appearance is entirely controlled by the consuming app. */
 export default function Button({
-  tag = "button",
-  variant = "default",
-  size = "md",
-  className = "",
-  onClick,
-  type = "button",
-  disabled = false,
-  loading = false,
-  block = false,
-  ariaLabel,
-  href,
-  icon,
-  children = [],
-  ...props
-} = {}, ...rest) {
-  const classes = [
-    "btn",
-    variant !== "default" && `btn-${variant}`,
-    size !== "md" && `btn-${size}`,
-    block && "btn-block",
-    loading && "is-loading",
-    disabled && "is-disabled",
-    className
-  ].filter(Boolean).join(" ");
-
-  return _$(tag, {
-    ...(tag === "button" ? { type } : {}),
-    ...(tag === "a" && href ? { href } : {}),
-    disabled: tag === "button" ? (disabled || loading) : undefined,
-    "aria-disabled": disabled || loading ? "true" : undefined,
-    "aria-label": ariaLabel,
-    className: classes,
-    onClick,
-    ...props
-  }, icon, ...children, ...rest);
+  tag = "button", type = "button", disabled = false, loading = false,
+  href, children, ...props
+} = {}, ...content) {
+  const attrs = { ...props };
+  if (tag === "button") {
+    attrs.type = type;
+    attrs.disabled = Boolean(disabled || loading);
+  }
+  if (tag === "a" && href != null) attrs.href = href;
+  if (disabled || loading) attrs["aria-disabled"] = "true";
+  return _$(tag, attrs, children, ...content);
 }

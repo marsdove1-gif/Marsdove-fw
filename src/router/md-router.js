@@ -1,5 +1,5 @@
-import { Dom } from "../components/helpers/dom.js";
-import { createEvents } from "../framework/events.js";
+import { Dom } from "../utils/dom.js";
+import { createEvents } from "../core/events.js";
 
 function normalizeBasePath(value = "") {
   const base = String(value || "").trim();
@@ -188,6 +188,13 @@ function createRouter() {
     return route;
   }
 
+  function unregister(path) {
+    const index = routes.findIndex(route => route.path === path);
+    if (index === -1) return false;
+    routes.splice(index, 1);
+    return true;
+  }
+
   function start() {
     if (typeof window === "undefined") return;
     if (started) return render(location.href);
@@ -221,7 +228,7 @@ function createRouter() {
   function on(name, callback) { return events.on(name, callback); }
   function once(name, callback) { return events.once(name, callback); }
 
-  return { register, navigate, redirect, start, stop, beforeEach, setConfig, set404, getRoutes, resolve, on, once };
+  return { register, unregister, navigate, redirect, start, stop, beforeEach, setConfig, set404, getRoutes, resolve, on, once };
 }
 
 export { createRouter };

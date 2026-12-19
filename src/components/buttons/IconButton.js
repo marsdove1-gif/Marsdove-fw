@@ -1,2 +1,6 @@
 import Button from "./Button.js";
-export default function IconButton({ icon, ...props } = {}) { return Button({ ...props, className: `icon-btn ${props.className || ""}`.trim(), ariaLabel: props.ariaLabel || props["aria-label"], children: [icon] }); }
+import Icon from "../icons/Icon.js";
+
+export default function IconButton({ icon, children, ...props } = {}) {
+  return Button({ "aria-label": props["aria-label"] || props.ariaLabel, ...props }, Icon({ name: icon }), children);
+}

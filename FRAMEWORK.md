@@ -1,73 +1,39 @@
-# Marsdove Framework
+# Marsdove API and architecture
 
-## Principles
+Marsdove is an unstyled, browser-native JavaScript UI framework. The consuming application owns its pages, routes, data, network services, authentication, styles, and product/business rules.
 
-- Core is framework-only. No product fetching, cart, auth or store-specific behavior.
-- Plugins add optional capabilities such as e-commerce.
-- Components receive data and callbacks through props.
-- CSS is provided by the framework and extended by plugins.
-- One state system: `createStore` + `reactive`.
+## Boundaries
 
-## Start
+| Area | Framework responsibility | Application responsibility |
+|---|---|---|
+| DOM | Create and compose elements | Page content and semantics |
+| Components | Reusable, prop-driven primitives | Brand-specific components and appearance |
+| Routing | Match paths, parameters, navigation, guards and route lifecycle | Route definitions and page components |
+| State | Generic store and subscriptions | Domain state and persistence choices |
+| Plugins | Install optional capabilities | Select and configure plugins |
+| Styling | None | All CSS, themes, tokens and responsive rules |
 
-```bash
-npm install
-npm run dev
-npm run check
-```
+## Route API
 
-## Public entry points
+`router.register(path, page, options)` registers a route dynamically. `path` is an absolute path and may contain named parameters such as `/users/:id` or a wildcard `/*`. `page(context)` returns a DOM Node. The context contains `path`, `params`, `query`, `navigate`, `redirect`, `route`, and `app`.
 
-```js
-import {
-  createApp,
-  createStore,
-  reactive,
-  Events,
-  definePlugin,
-  loadStyle,
-  loadStyles
-} from "marsdove-framework";
+Route options may include `title`, `description`, `image`, `meta`, `beforeEnter`, `guards`, `layout`, or `redirect`. SEO values may be strings or functions receiving the route context. No routes are registered automatically.
 
-import { ecommercePlugin } from "marsdove-framework/ecommerce";
-```
+## Component contract
 
-## State management
+Components accept ordinary DOM properties and return DOM nodes. `className`, `style`, `id`, `data-*`, `aria-*`, and event handlers are controlled by the caller. Marsdove does not assign a theme or inject CSS.
 
-```js
-const appStore = createStore(
-  { user: null, theme: "light" },
-  { storageKey: "my-app", persist: ["theme"] }
-);
+## Browser support
 
-appStore.get("theme");
-appStore.set("theme", "dark");
-appStore.update("theme", value => value === "dark" ? "light" : "dark");
-appStore.subscribe("theme", (value, state, path) => {});
-const stop = appStore.subscribe(() => {});
-stop();
-```
+Use a modern browser that supports ES modules, `URL`, `Map`, `Set`, and standard DOM APIs. Serve the project over HTTP(S); browsers generally restrict ES-module imports from `file://` URLs.
 
-`reactive(path, render, store)` renders a DOM value and replaces it when the selected state changes.
 
-## Plugins
+## Reactive lifecycle
 
-```js
-const analyticsPlugin = {
-  name: "analytics",
-  install(app, options = {}) {
-    app.provide("analytics", { track() {} });
-  }
-};
+`app.view(render, path?)` binds a render function to the app store. The callback receives `(state, { onCleanup })`. `onCleanup(fn)` registers work to run before the next render and when the view is disposed. This is intended for event subscriptions, timers, observers, and abort controllers. `Dom.swapPage()` and `app.unmount()` dispose reactive views in the removed DOM tree.
 
-app.use(analyticsPlugin, { enabled: true });
-```
+A reactive view replaces its own root node when its subscribed state changes. Keep the view root stable in the DOM and create child nodes inside the render callback. For high-frequency updates to a small text or attribute, update the relevant node directly from a store subscription instead of rebuilding a large view.
 
-## Contribution rules
+## API client
 
-1. Inspect existing exports before adding a component.
-2. Keep generic code out of `src/plugins` and app-specific code out of `src/framework`.
-3. Prefer props and callbacks over hidden API calls.
-4. Add or update CSS in the correct layer.
-5. Run `npm run check` before committing.
-6. Use focused commits: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`.
+The optional `src/api` module provides `createApiClient`, `createResource`, and `ApiError`. It is a transport layer over browser `fetch`, not a backend framework. It does not define routes/endpoints, database models, authentication policies, authorization, or domain-specific services. Applications configure the base URL, credentials, token retrieval, and resource paths.

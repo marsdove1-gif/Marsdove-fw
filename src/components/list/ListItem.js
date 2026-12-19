@@ -1,4 +1,4 @@
-import { _$ } from "../helpers/dom.js";
+import { _$ } from "../../utils/dom.js";
 import Div from '../Div.js';
 
 function normalize(node) {

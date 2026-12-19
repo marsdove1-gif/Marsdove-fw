@@ -1,6 +1,6 @@
 import Div from "../Div.js";
 import Text from "../typography/Text.js";
-import { formStore } from "../../framework/forms.js";
+import { formStore } from "../../core/forms.js";
 
 export default function Field({ form = "", name = "", label = "", required = false, className = "" } = {}, ...children) {
   const root = Div({ className: `form-field ${className}`.trim() });

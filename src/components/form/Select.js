@@ -1,5 +1,5 @@
-import { formStore } from "../../framework/forms.js";
-import { _$ } from "../helpers/dom.js";
+import { formStore } from "../../core/forms.js";
+import { _$ } from "../../utils/dom.js";
 
 export default function Select({ form = "", name = "", options = [], value = "", className = "select", onChange, placeholder = "", ...props } = {}) {
   const current = form && name ? (formStore.getValue(form, name) ?? value) : value;

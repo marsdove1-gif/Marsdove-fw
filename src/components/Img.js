@@ -1,4 +1,4 @@
-import { _$ } from "./helpers/dom.js";
+import { _$ } from "../utils/dom.js";
 
 export default function Img({
   src = "",

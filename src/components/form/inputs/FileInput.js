@@ -1,5 +1,5 @@
 import Div from "../../Div.js";
-import { _$ } from "../../helpers/dom.js";
+import { _$ } from "../../../utils/dom.js";
 
 export default function FileInput({
   multiple = false,

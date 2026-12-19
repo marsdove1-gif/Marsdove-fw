@@ -1,5 +1,5 @@
-import { _$ } from "../../helpers/dom.js";
-import { formStore } from "../../../framework/forms.js";
+import { _$ } from "../../../utils/dom.js";
+import { formStore } from "../../../core/forms.js";
 
 export default function TextArea({ form = "", name = "", value = "", className = "", rows = 5, onInput, ...props } = {}) {
   const initial = form && name ? (formStore.getValue(form, name) ?? value) : value;

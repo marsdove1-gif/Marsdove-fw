@@ -1,7 +1,7 @@
 import Div from "../Div.js";
 import Button from "../buttons/Button.js";
 import Input from "./inputs/Input.js";
-import { formStore } from "../../framework/forms.js";
+import { formStore } from "../../core/forms.js";
 
 function normalize(value) {
   if (Array.isArray(value)) return value.map(item => String(item ?? ""));

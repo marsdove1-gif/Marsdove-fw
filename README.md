@@ -1,203 +1,164 @@
-# Marsdove Framework
+# Marsdove
 
-A browser-native, framework-first UI runtime built around small DOM primitives, a predictable design system, routing, state, forms, overlays, and plugins.
+A browser-native JavaScript UI framework built with standard ES modules and DOM APIs.
 
-**E-commerce is an optional capability, not the framework itself.** The included commerce layer exists to prove that the framework can support a real store without making every project carry store assumptions.
+Marsdove is the framework itself — there is no nested `framework/` directory, business page, default theme, stylesheet, app-specific API service, authentication flow, product catalogue, or predefined route table. A generic optional fetch client is included; applications define their own services.
 
-## Architecture
+## Principles
+
+- **No styling assumptions.** Components create semantic DOM elements and accept normal DOM attributes. Your application owns all CSS, design tokens, themes, and responsive behavior.
+- **No application assumptions.** No About page, homepage, dashboard, commerce logic, or business-specific data ships in the core.
+- **Dynamic routing.** Register any route at runtime. Route paths and page components belong to the application.
+- **Browser first.** Native JavaScript modules; no Node.js runtime, npm install, bundler, or build step is required.
+- **One place for one responsibility.** Core APIs live in `src/core`, UI building blocks in `src/components`, routing in `src/router`, and small reusable functions in `src/utils` or beside the component that owns them.
+
+## Quick start
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My application</title>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+```
+
+```js
+// app.js
+import { createApp, Div, Heading, Button } from "./marsdove/src/index.js";
+
+const app = createApp({ name: "My application", root: "#root" });
+app.mount();
+
+app.root.append(
+  Div({ className: "welcome" },
+    Heading({ level: 1 }, "Hello, Marsdove"),
+    Button({ onClick: () => alert("Ready") }, "Continue")
+  )
+);
+```
+
+Marsdove does not inject CSS. The `className` above is simply passed to the DOM; define `.welcome` in your own `app.css`.
+
+## Dynamic routing
+
+```js
+import { createRouter, registerRoute, Div } from "./marsdove/src/index.js";
+
+const router = createRouter();
+router.setConfig({ appName: "My application" });
+
+registerRoute("/", () => Div({}, "Home"), {}, router);
+registerRoute("/users/:userId", ({ params }) =>
+  Div({}, `User: ${params.userId}`),
+  { title: ({ params }) => `User ${params.userId}` },
+  router
+);
+router.set404(({ path }) => Div({}, `No page for ${path}`));
+router.start();
+```
+
+You can also call `router.register(path, page, options)` directly. `registerRoute` is a convenience wrapper, not a route manifest. Routes can be removed with `router.unregister(path)` or `unregisterRoute(path, router)`.
+
+For deployed single-page applications, configure your host to serve `index.html` for application paths such as `/users/42`. Otherwise, client-side navigation works after opening the root page, but refreshing a deep link may return a server 404.
+
+## Project structure
 
 ```text
 src/
-├── framework/          # framework runtime: app, plugins, events, store, forms, styles
-├── components/         # generic UI primitives and reusable components
-├── router/             # client-side router
-├── plugins/
-│   └── ecommerce/      # optional commerce capability
-├── helpers/            # small shared compatibility/utilities
-├── runtime/            # optional runtime modules used by plugins
-├── services/           # optional commerce/service adapters
-└── data/               # optional example/domain data
-
-styles/
-├── core.css            # framework design system
-└── ecommerce.css       # optional commerce styles
+├── core/             # createApp, store, events, forms, plugins, reactivity
+├── components/       # reusable DOM components, grouped by component type
+│   ├── buttons/
+│   ├── card/
+│   ├── form/
+│   │   └── inputs/
+│   ├── list/
+│   ├── media/
+│   ├── overlays/
+│   ├── page/
+│   └── typography/
+├── router/           # generic router and dynamic route registration
+├── utils/            # shared, framework-wide utilities
+├── api/              # optional fetch-based API client and CRUD resource helper
+└── index.js          # single public entry point
 ```
 
+Component-specific helpers belong inside that component's directory. Shared utilities belong in `src/utils`. Avoid creating another directory that repeats the project name or responsibility.
 
-## Install from npm
+## Core API
 
-```bash
-npm install marsdove-framework
-```
+- `createApp(options)` — create and mount an app instance.
+- `createStore(initialState, options)` — isolated reactive state store.
+- `createEvents()` / `Events` — event emitter.
+- `formStore` — form state and validation primitives.
+- `definePlugin(plugin)` — define an optional app capability.
+- `reactive(path, render, store)` — render a DOM node from store state and register cleanup.
+- `createApiClient(options)` — configurable native-fetch API client.
+- `createResource(api, path)` — optional generic CRUD service helper.
+- `ApiError` — normalized HTTP and network errors.
+- `createRouter()` — create an independent router instance.
+- `registerRoute(path, page, options, router)` — dynamically register a route.
+- `Dom`, `$`, `$$`, `_$`, `on` — small DOM helpers.
 
-Then import the framework from the package root:
+## Styling
+
+Marsdove intentionally ships no CSS. Add a stylesheet in your application, use your preferred CSS methodology, or use no styling at all. Components do not load stylesheets, define themes, or choose visual variants.
+
+
+## Reactive views and cleanup
 
 ```js
-import { createApp, Button, ProductCard } from "marsdove-framework";
+import { createApp, Div, Paragraph, Button } from "./marsdove/src/index.js";
 
-const app = createApp({
-  name: "My App",
-  root: "#root"
-});
-
+const app = createApp({ root: "#root", initialState: { user: { name: "Emi" } } });
 app.mount();
-```
 
-Optional capabilities are separate entry points:
-
-```js
-import { ecommercePlugin } from "marsdove-framework/ecommerce";
-import { createServer } from "marsdove-framework/server";
-```
-
-The core package remains application-agnostic. E-commerce is only installed when the application explicitly uses the plugin.
-
-The framework core stylesheet is also available as:
-
-```js
-import "marsdove-framework/styles.css";
-```
-
-## Framework entry
-
-`src/index.js` is the public framework surface. Importing it does **not** fetch products, load a cart, call an API, or start the Marsdove storefront.
-
-```js
-import {
-  createApp,
-  Button,
-  Card,
-  Title,
-  TextInput
-} from "marsdove-framework";
-
-const app = createApp({ name: "My App" });
-app.mount("#root");
-```
-
-## Plugins
-
-Plugins own optional capabilities and their side effects.
-
-```js
-import { createApp } from "marsdove-framework";
-import { ecommercePlugin } from "marsdove-framework/ecommerce";
-
-const app = createApp({ name: "Store" });
-app.use(ecommercePlugin);
-app.mount("#root");
-```
-
-A plugin exposes `install(app, options)` and can provide services, register runtime behavior, or load its own styles/components. Installing a plugin is explicit and idempotent.
-
-Each app also owns its router and event bus (`app.router`, `app.events`), so multiple framework instances can coexist without sharing navigation or core events. `Router` remains available as a compatibility singleton, and `createRouter()` creates an isolated router when needed.
-
-## Components
-
-Core components are prop-driven. They do not fetch data and do not know your backend schema.
-
-```js
-ProductCard({
-  product: item,
-  title: item.name,
-  price: item.price,
-  image: item.images?.[0],
-  actions: Button({ variant: "primary" }, "Open")
+const profile = app.view((state, { onCleanup }) => {
+  const node = Div(
+    {},
+    Paragraph({}, `Hello ${state.user.name}`),
+    Button({ onClick: () => app.store.set("user.name", "Emiboi") }, "Update name")
+  );
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  return node;
 });
+
+app.render(profile);
 ```
 
-The same component can render data from an API, local array, CMS, database adapter, or hard-coded configuration because the component only receives props.
+`app.view(render)` subscribes to the app's store. Use `app.view(render, "user")` to subscribe to one path. The returned node updates when that path changes. Register timers, subscriptions, observers, or abort controllers with `onCleanup`; they are cleaned before re-render and when the view is disposed. `Dom.swapPage()` and `app.unmount()` dispose mounted reactive views.
 
-Commerce behavior such as cart, wishlist, product fetching, stock state, and checkout belongs in the e-commerce plugin.
-
-## Design system
-
-The CSS API follows predictable semantic contracts rather than page-specific styling.
-
-### Buttons
-
-- `.btn` — base
-- `.btn-primary` — main action
-- `.btn-secondary` — secondary action
-- `.btn-outline` — outlined action
-- `.btn-ghost` — low-emphasis action
-- `.btn-danger` — destructive action
-- `.btn-success` — positive action
-- `.btn-link` — text/link action
-- `.btn-xs`, `.btn-sm`, `.btn-md`, `.btn-lg` — sizes
-- `.btn-block` — full width
-- `.icon-btn` — icon-only control
-- `.is-loading`, `.is-disabled` — states
-
-Use the component API instead of manually composing these classes whenever possible:
+## API services
 
 ```js
-PrimaryButton({}, "Save")
-Button({ variant: "outline", size: "sm" }, "Cancel")
-IconButton({ ariaLabel: "Close", icon: Icon({ name: "xmark" }) })
+import { createApiClient, createResource } from "./marsdove/src/index.js";
+
+const api = createApiClient({
+  baseURL: "https://api.example.com",
+  credentials: "include",
+  timeout: 12000,
+  token: () => sessionStorage.getItem("access_token")
+});
+
+const users = createResource(api, "/users");
+const user = await users.get("42");
+const created = await users.create({ name: "Emi" });
+await users.patch("42", { name: "Emiboi" });
 ```
 
-### Typography
+The client also exposes `get`, `post`, `put`, `patch`, `delete`, `request`, `setHeader`, `setToken`, `setBaseURL`, and request/response/error hooks. It uses browser `fetch`; it does not create endpoints, store credentials, implement authentication, or assume an API response schema. Those remain application/backend responsibilities.
 
-- `.display` — hero/display text
-- `.title-1` through `.title-4` — heading scale
-- `.page-title` — page heading
-- `.section-title` — section heading
-- `.text`, `.body-text` — normal body copy
-- `.paragraph` — longer descriptive copy
-- `.subtitle` — supporting copy
-- `.label`, `.field-label` — form labels
-- `.caption`, `.overline` — supporting metadata
-- `.text-xs`, `.text-sm`, `.text-md`, `.text-lg`, `.text-xl` — size utilities
-- `.text-muted`, `.text-light`, `.text-primary`, `.text-danger`, `.text-success` — semantic color utilities
+Request options support `query`, `headers`, `credentials`, `signal`, `responseType`, and `fetchOptions`. JSON request bodies are serialized automatically. `FormData`, `Blob`, `URLSearchParams`, and string bodies are passed through without JSON serialization. Successful responses return parsed data; non-2xx responses throw `ApiError` with status, URL, method, and response data.
 
-### Layout
 
-Core layout primitives include `.container`, `.stack`, `.cluster`, `.grid`, `.grid-auto`, `.center`, and `.full-bleed`.
+### API and security boundaries
 
-The design tokens live in `styles/theme.css`, so projects can change colors, spacing, typography, radii, shadows, and motion without rewriting component CSS.
-
-## CSS loading
-
-`createApp()` automatically loads `styles/core.css` once. Optional plugins load their own CSS. This removes the old requirement for every component to manually inject its stylesheet and prevents components from depending on a particular application path.
-
-`styleCom()` remains as a compatibility helper for existing components.
-
-## Forms
-
-Core form components use the framework form controller and can run without the commerce store:
-
-```js
-Form({
-  name: "contact",
-  initialValues: { email: "" },
-  onSubmit: values => console.log(values)
-},
-  Field({ form: "contact", name: "email", label: "Email" },
-    TextInput({ form: "contact", name: "email", type: "email" })
-  )
-)
-```
-
-## Demo application
-
-`main.js` boots the included Marsdove commerce demo through `src/app.js`. This is intentionally separate from the framework entry so the framework can be reused without inheriting Marsdove's store, routes, backend, or brand assumptions.
-
-## Server and SEO
-
-The project includes a dependency-free Node server in `server/`. It serves the application, falls back to `index.html` for client routes, and injects route metadata into the initial HTML response for crawlers and social previews. Set `SITE_URL`, `SITE_NAME`, and optionally `API_URL` for dynamic data such as product metadata.
-
-```bash
-npm run dev
-```
-
-Route metadata lives in `src/router/manifest.js`, shared by the browser router and server. The browser also updates title, description, canonical, Open Graph, and Twitter metadata during client navigation.
-
-## Development
-
-No React, Vite, or bundler is required.
-
-```bash
-npm run dev
-npm run check
-```
+The API module is a browser-side HTTP client, not a server/API backend. It does not create REST endpoints or replace an Express, Hono, or other server. Never put private server secrets in browser code. A token callback is a convenient way to attach a user's short-lived access token; authentication, refresh, authorization, CORS, and secure token storage must be designed by the application and backend.

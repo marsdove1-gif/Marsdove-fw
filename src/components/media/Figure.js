@@ -1,4 +1,4 @@
-import { _$ } from "../helpers/dom.js";
+import { _$ } from "../../utils/dom.js";
 import Img from "./Img.js";
 import Paragraph from "../typography/Paragraph.js";
 

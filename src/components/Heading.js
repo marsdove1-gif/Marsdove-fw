@@ -1,4 +1,4 @@
-import { Dom } from "./helpers/dom.js"
+import { Dom } from "../utils/dom.js"
 
 const { _$ } = Dom
 

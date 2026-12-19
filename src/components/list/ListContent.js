@@ -1,4 +1,4 @@
-import { _$ } from "../helpers/dom.js";
+import { _$ } from "../../utils/dom.js";
 import Div from '../Div.js';
 import Subtitle from '../typography/Subtitle.js';
 import Title from '../typography/Title.js';

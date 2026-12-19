@@ -3,3 +3,6 @@ export { default as Figure } from "./Figure.js";
 export { default as Avatar } from "./Avatar.js";
 export { default as Thumbnail } from "./Thumbnail.js";
 export { default as Gallery } from "./Gallery.js";
+export { default as MediaControls } from "./MediaControls.js";
+export { default as AudioRecorder } from "./AudioRecorder.js";
+export { default as VideoRecorder } from "./VideoRecorder.js";
