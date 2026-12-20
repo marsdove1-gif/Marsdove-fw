@@ -9,113 +9,91 @@ npm install marsdove-framework
 ## Browser application
 
 ```js
-import {
-  createApp,
-  Div,
-  Title,
-  Button,
-  createStore
-} from "marsdove-framework";
+import { createApp, Div, Title, Button } from "marsdove-framework";
 
-const app = createApp({
-  name: "My App",
-  root: "#root",
-  initialState: {
-    count: 0
-  }
-});
-
+const app = createApp({ name: "My App", root: "#root" });
 app.mount();
 
-const root = document.querySelector("#root");
-root.append(
+app.root.append(
   Div({ className: "stack" },
     Title({ level: 1 }, "Hello Marsdove"),
-    Button({ variant: "primary" }, "Continue")
+    Button({ onClick: () => alert("Ready") }, "Continue")
   )
 );
 ```
 
-`createApp()` loads the framework core styles automatically unless `styles: false` is supplied.
+Marsdove does not inject styles automatically. Import the optional stylesheet or provide your own CSS.
 
-## State
+## State and forms
 
 ```js
-const store = createStore({ user: null, count: 0 });
+import { createStore, formStore } from "marsdove-framework";
 
+const store = createStore({ user: null, count: 0 });
 store.set("count", 1);
 store.update("count", value => value + 1);
-console.log(store.get("count"));
-```
 
-Use an application store when creating the app:
-
-```js
-const app = createApp({
-  initialState: { theme: "light" }
+const profile = formStore.create("profile", {
+  initialValues: { name: "" },
+  validators: { name: value => value ? true : "Name is required." }
 });
 ```
 
-## Router
-
-Each `createApp()` receives an isolated router instance at `app.router`. For advanced use, `createRouter()` can create additional independent routers. The legacy exported `Router` remains available as a default singleton.
+## Dynamic routing
 
 ```js
-import { createApp, Div } from "marsdove-framework";
+import { createRouter, Div } from "marsdove-framework";
 
-const app = createApp({ name: "Docs" });
-app.mount();
-
-Router.register("/", () => Div({}, "Home"), {
-  title: "Home | Docs",
-  description: "The home page."
-});
-
-app.router.register("/about", () => Div({}, "About"), {
-  title: "About | Docs",
-  description: "About this application."
-});
-
-app.router.start();
+const router = createRouter();
+router.setConfig({ appName: "My App" });
+router.register("/", () => Div({}, "Home"), { title: "Home" });
+router.register("/users/:id", ({ params }) => Div({}, `User ${params.id}`) );
+router.set404(({ path }) => Div({}, `No page for ${path}`));
+router.start();
 ```
 
-## E-commerce plugin
+Routes belong to your application. Marsdove does not ship a default route manifest.
 
-E-commerce is optional:
+## Browser API client
 
 ```js
-import { createApp } from "marsdove-framework";
-import { ecommercePlugin } from "marsdove-framework/ecommerce";
+import { createApiClient, createResource } from "marsdove-framework";
 
-const app = createApp({ name: "Store" });
-app.use(ecommercePlugin);
-app.mount();
+const api = createApiClient({ baseURL: "https://api.example.com" });
+const users = createResource(api, "/users");
+const user = await users.get("42");
 ```
 
-The core package does not fetch products or depend on a commerce backend.
+This is a browser-side HTTP client. It calls an API; it does not create server endpoints.
 
-## Server / SEO
+## Server API framework
+
+The server API module is a separate Node.js entry point. It does not run in browser bundles.
 
 ```js
 import { createServer } from "marsdove-framework/server";
+import { createApiRouter, validateBody } from "marsdove-framework/server/api";
 
-const server = createServer({
-  root: process.cwd(),
-  siteName: "My App",
-  siteUrl: "https://example.com"
+const api = createApiRouter();
+
+api.get("/users/:id", ({ params, json }) => {
+  json({ id: params.id });
 });
 
-server.listen(4173, "0.0.0.0");
+api.post("/users", ({ body, json }) => {
+  const result = validateBody(body, {
+    name: { type: "string", required: true, minLength: 2 }
+  });
+  if (!result.valid) return json({ success: false, errors: result.errors }, 422);
+  return json({ success: true, user: result.value }, 201);
+});
+
+const server = createServer({ root: process.cwd(), siteName: "My App", api });
+server.listen(server.site.port, server.site.host);
 ```
 
-The server can serve static assets, resolve route metadata, inject title/description/Open Graph/Twitter metadata, and return proper 404 responses.
+The API router supports GET, POST, PUT, PATCH and DELETE, route parameters, query strings, middleware, JSON and form-urlencoded request bodies, body-size limits, and JSON responses. Authentication, authorization, database access, CORS policy, rate limiting and production secrets remain explicit application responsibilities.
 
-## CSS
+## Compatibility
 
-The core stylesheet is available as:
-
-```js
-import "marsdove-framework/styles.css";
-```
-
-Applications can override the framework tokens and component styles with their own CSS.
+The old `marsdove-framework` internal import path under `src/framework/` remains as a compatibility bridge to `src/core/`. New code should import from the package root.
