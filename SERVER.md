@@ -1,33 +1,84 @@
-# Marsdove Framework Server
+# Marsdove Server
 
-The framework includes a small Node server for production-style browser apps. It serves static assets, falls back to `index.html` for application routes, and injects route-specific SEO metadata before the HTML reaches crawlers and social crawlers.
+Marsdove provides two optional Node.js server capabilities:
 
-## Start
+1. A static-file and HTML-shell server with metadata injection.
+2. A small API router for application-defined HTTP endpoints.
 
-```bash
-npm install
-npm run dev
+The browser UI framework remains usable without Node.js. Server modules require Node.js 20 or newer.
+
+## Static server and SEO
+
+```js
+import { createServer } from "marsdove-framework/server";
+
+const server = createServer({
+  root: process.cwd(),
+  siteName: "My App",
+  siteUrl: "https://example.com",
+  routeManifest: [
+    { path: "/", title: "My App", description: "Welcome." },
+    { path: "/users/:id", title: ({ params }) => `User ${params.id}` }
+  ]
+});
+
+server.listen(4173, "0.0.0.0");
 ```
 
-Environment:
+Route metadata is supplied by the consuming application. Marsdove does not assume a furniture store, commerce routes, products, or a default SEO manifest.
 
-```bash
-PORT=4173
-HOST=0.0.0.0
-SITE_URL=https://example.com
-SITE_NAME=My App
+This is HTML-shell plus metadata SSR, not full DOM-component SSR. It sends a real title, description, canonical URL, robots directive, Open Graph and Twitter metadata before browser JavaScript runs.
+
+## API routes
+
+```js
+import { createServer } from "marsdove-framework/server";
+import { createApiRouter, validateBody } from "marsdove-framework/server/api";
+
+const api = createApiRouter({ maxBodySize: 1024 * 1024 });
+
+api.use(async ({ res }, next) => {
+  res.setHeader("x-powered-by", "Marsdove");
+  await next();
+});
+
+api.get("/health", ({ json }) => json({ ok: true }));
+
+api.get("/users/:id", ({ params, query, json }) => {
+  json({ id: params.id, view: query.view || "default" });
+});
+
+api.post("/users", ({ body, json }) => {
+  const result = validateBody(body, {
+    name: { type: "string", required: true, minLength: 2 },
+    email: { type: "string", required: true }
+  });
+  if (!result.valid) return json({ success: false, errors: result.errors }, 422);
+  return json({ success: true, user: result.value }, 201);
+});
+
+const server = createServer({ root: process.cwd(), api, apiPrefix: "/api" });
+server.listen(server.site.port, server.site.host);
 ```
 
-## SEO route metadata
+The router is mounted at `/api` by default. Inside the router, route paths are relative to that prefix: `api.get("/users/:id", ...)` responds at `/api/users/:id`.
 
-The application route manifest is in `src/router/manifest.js`. It is deliberately DOM-free so both the browser router and Node server can use the same route metadata.
+Handler context:
 
-Each route can define `title`, `description`, `image`, `canonical`, `meta`, and `private`. Dynamic values can be functions of `{ path, params }`.
+- `req`, `res`, `url`, `path`
+- `params`, `query`, parsed `body`
+- `json(data, status?, headers?)`
+- `text(value, status?, headers?)`
+- `noContent(headers?)`
 
-The browser updates metadata during navigation. The server injects the same metadata into the initial HTML response, giving crawlers and social previews a real title, description, canonical URL, Open Graph data and Twitter card data without waiting for JavaScript.
+Middleware uses `api.use(async (context, next) => { await next(); })`.
 
-This is the framework's foundation for Next.js-like SEO behavior without making the framework dependent on React or a bundler.
+## Request body and validation
 
-## Important
+JSON and URL-encoded bodies are parsed automatically. JSON parsing errors return 400. The default body limit is 1 MiB and can be changed with `maxBodySize` when creating the API router. Oversized bodies return 413.
 
-This server currently performs **HTML shell + metadata SSR**, not full DOM component SSR. To add true server-rendered page bodies later, components/pages should expose an optional universal `renderHTML(context)` implementation. The browser can then hydrate or replace that shell.
+`validateBody(body, rules)` returns `{ valid, errors, value }`. Rules support `required`, `type`, `minLength`, `maxLength`, `enum`, `pattern` and custom `message` strings.
+
+## Security boundaries
+
+This API layer is intentionally small. It does not silently create authentication, authorization, database models, CORS policy, rate limiting, CSRF protection or file-upload storage. Add and test those policies for the application and deployment. Never expose private keys or server credentials in browser code.
