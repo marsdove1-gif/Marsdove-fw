@@ -162,3 +162,28 @@ Request options support `query`, `headers`, `credentials`, `signal`, `responseTy
 ### API and security boundaries
 
 The API module is a browser-side HTTP client, not a server/API backend. It does not create REST endpoints or replace an Express, Hono, or other server. Never put private server secrets in browser code. A token callback is a convenient way to attach a user's short-lived access token; authentication, refresh, authorization, CORS, and secure token storage must be designed by the application and backend.
+
+
+## Server-side API framework
+
+Marsdove also includes an optional Node.js API router. It is separate from the browser API client:
+
+```js
+import { createServer } from "./server/createServer.js";
+import { createApiRouter, validateBody } from "./server/api/index.js";
+
+const api = createApiRouter();
+api.get("/users/:id", ({ params, json }) => json({ id: params.id }));
+api.post("/users", ({ body, json }) => {
+  const result = validateBody(body, { name: { type: "string", required: true } });
+  if (!result.valid) return json({ success: false, errors: result.errors }, 422);
+  return json({ success: true, user: result.value }, 201);
+});
+
+const server = createServer({ root: process.cwd(), api, apiPrefix: "/api" });
+server.listen(server.site.port, server.site.host);
+```
+
+The API router supports route parameters, query strings, middleware, JSON and URL-encoded request bodies, body-size limits, and JSON/text responses. It does not pretend to provide authentication, authorization, database access, CORS or rate limiting automatically. Those are deliberate application-level security decisions.
+
+See [SERVER.md](./SERVER.md) for full usage and [NPM.md](./NPM.md) for package imports.
