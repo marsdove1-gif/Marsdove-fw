@@ -1,7 +1,4 @@
-/**
- * Application route metadata. This file intentionally contains no DOM/page imports,
- * so the Node server can use it for SEO and social previews.
- */
+/** Application-owned SEO metadata. The framework does not register this manifest automatically. */
 export const routeManifest = [
   { path: "/", title: "Marsdove Furniture | Premium Furniture Nigeria", description: "Discover premium modern furniture for Nigerian homes and offices. Shop sofas, tables, wardrobes, beds, and timeless interior pieces from Marsdove." },
   { path: "/shop", title: "Shop Premium Furniture | Marsdove", description: "Browse premium furniture collections including sofas, beds, wardrobes, dining tables, and custom interior pieces designed for modern living." },
@@ -16,16 +13,23 @@ export const routeManifest = [
   { path: "/index.html", redirect: "/" }
 ];
 function formatSlug(value) { return decodeURIComponent(value).replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()); }
-export function getRouteMeta(pathname) {
+
+export function getRouteMeta(pathname, manifest = routeManifest) {
   const clean = pathname.split("?")[0].replace(/\/$/, "") || "/";
-  return routeManifest.find(r => r.path === clean) || routeManifest.find(r => {
-    const a=r.path.split("/").filter(Boolean), b=clean.split("/").filter(Boolean);
-    return a.length===b.length && a.every((x,i)=>x.startsWith(":")||x===b[i]);
+  return manifest.find(route => route.path === clean) || manifest.find(route => {
+    const expected = route.path.split("/").filter(Boolean);
+    const actual = clean.split("/").filter(Boolean);
+    return expected.length === actual.length && expected.every((part, index) => part.startsWith(":") || part === actual[index]);
   }) || null;
 }
+
 export function routeParams(pattern, pathname) {
-  const a=pattern.split("/").filter(Boolean), b=pathname.split("/").filter(Boolean), out={};
-  if(a.length!==b.length) return out;
-  a.forEach((x,i)=>{ if(x.startsWith(":")) out[x.slice(1)] = decodeURIComponent(b[i]); });
-  return out;
+  const expected = pattern.split("/").filter(Boolean);
+  const actual = pathname.split("/").filter(Boolean);
+  const params = {};
+  if (expected.length !== actual.length) return params;
+  expected.forEach((part, index) => {
+    if (part.startsWith(":")) params[part.slice(1)] = decodeURIComponent(actual[index]);
+  });
+  return params;
 }

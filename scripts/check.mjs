@@ -9,11 +9,12 @@ function walk(dir) {
   });
 }
 
-const files = walk("src").filter(file => file.endsWith(".js"));
+const roots = ["src", "server", "scripts"];
+const files = roots.flatMap(walk).filter(file => file.endsWith(".js") || file.endsWith(".mjs"));
 let failed = 0;
 for (const file of files) {
   try { execFileSync(process.execPath, ["--check", file], { stdio: "pipe" }); }
-  catch { console.error(`Syntax error: ${file}`); failed++; }
+  catch (error) { console.error(`Syntax error: ${file}`); if (error.stderr) process.stderr.write(error.stderr); failed++; }
 }
 if (failed) process.exit(1);
-console.log(`Checked ${files.length} JavaScript files.`);
+console.log(`Checked ${files.length} JavaScript files across src, server and scripts.`);

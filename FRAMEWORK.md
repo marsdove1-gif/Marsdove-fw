@@ -37,3 +37,12 @@ A reactive view replaces its own root node when its subscribed state changes. Ke
 ## API client
 
 The optional `src/api` module provides `createApiClient`, `createResource`, and `ApiError`. It is a transport layer over browser `fetch`, not a backend framework. It does not define routes/endpoints, database models, authentication policies, authorization, or domain-specific services. Applications configure the base URL, credentials, token retrieval, and resource paths.
+
+
+## Server API layer
+
+The browser API client in `src/api` sends requests. The optional Node server API framework in `server/api` defines and handles endpoints. They are separate modules with separate runtime boundaries.
+
+Use `createApiRouter()` to register GET, POST, PUT, PATCH and DELETE endpoints. Route handlers receive request, response, route params, query data and parsed body. Middleware is registered with `api.use(fn)`. Use `validateBody(body, rules)` for basic declarative validation. The router can be mounted into `createServer({ api, apiPrefix: "/api" })`.
+
+The server API module does not add authentication, authorization, persistence, CORS or rate limiting by assumption. Applications must implement and test these policies.
