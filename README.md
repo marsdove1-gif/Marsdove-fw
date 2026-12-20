@@ -2,7 +2,7 @@
 
 A browser-native JavaScript UI framework built with standard ES modules and DOM APIs.
 
-Marsdove is the framework itself — there is no nested `framework/` directory, business page, default theme, stylesheet, app-specific API service, authentication flow, product catalogue, or predefined route table. A generic optional fetch client is included; applications define their own services.
+Marsdove is the framework itself. Its active implementation lives in `src/core`; `src/framework` is retained only as a backwards-compatible re-export path. No business page, default theme, authentication flow, product catalogue, or predefined route table is part of the public framework API. A generic optional fetch client is included; applications define their own services.
 
 ## Principles
 
@@ -87,7 +87,10 @@ src/
 ├── router/           # generic router and dynamic route registration
 ├── utils/            # shared, framework-wide utilities
 ├── api/              # optional fetch-based API client and CRUD resource helper
-└── index.js          # single public entry point
+└── index.js          # single public browser entry point
+server/
+├── api/              # optional Node.js API router, request parsing and validation
+└── createServer.js   # static server and optional API mounting
 ```
 
 Component-specific helpers belong inside that component's directory. Shared utilities belong in `src/utils`. Avoid creating another directory that repeats the project name or responsibility.
