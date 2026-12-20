@@ -1,7 +1,7 @@
 import { getRouteMeta, routeParams } from "../src/router/manifest.js";
 
 export async function resolveSEO(pathname, options = {}) {
-  const meta = getRouteMeta(pathname);
+  const meta = getRouteMeta(pathname, options.routeManifest || []);
   if (!meta || meta.redirect) return meta || null;
   const params = routeParams(meta.path, pathname);
   const ctx = { path: pathname, params, config: options, product: null };
@@ -40,7 +40,7 @@ export function injectSEO(html, seo, options = {}) {
     `<meta name="description" content="${esc(seo.description)}">`,
     `<meta name="robots" content="${esc(seo.robots)}">`,
     `<link rel="canonical" href="${esc(seo.canonical)}">`,
-    `<meta property="og:type" content="website">`,
+    "<meta property=\"og:type\" content=\"website\">",
     `<meta property="og:site_name" content="${esc(options.siteName || "App")}">`,
     `<meta property="og:title" content="${esc(seo.title)}">`,
     `<meta property="og:description" content="${esc(seo.description)}">`,
