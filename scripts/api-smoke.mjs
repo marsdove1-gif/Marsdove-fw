@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import http from "node:http";
+import { createServer } from "../server/createServer.js";
 import { createApiRouter } from "../server/api/router.js";
 import { validateBody } from "../server/api/validation.js";
 
@@ -18,17 +18,17 @@ api.post("/users", ({ body, json }) => {
   return json({ success: true, user: result.value }, 201);
 });
 
-const server = http.createServer((req, res) => api.handle(req, res));
+const server = createServer({ root: process.cwd(), api, apiPrefix: "/api" });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 try {
-  const get = await fetch(`${base}/users/42?view=full`);
+  const get = await fetch(`${base}/api/users/42?view=full`);
   assert.equal(get.status, 200);
   assert.equal(get.headers.get("x-api-test"), "passed");
   assert.deepEqual(await get.json(), { id: "42", view: "full" });
 
-  const created = await fetch(`${base}/users`, {
+  const created = await fetch(`${base}/api/users`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ name: "Emi", email: "emi@example.com" })
@@ -36,20 +36,20 @@ try {
   assert.equal(created.status, 201);
   assert.equal((await created.json()).user.name, "Emi");
 
-  const invalid = await fetch(`${base}/users`, {
+  const invalid = await fetch(`${base}/api/users`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ name: "E" })
   });
   assert.equal(invalid.status, 422);
 
-  const missing = await fetch(`${base}/missing`);
+  const missing = await fetch(`${base}/api/missing`);
   assert.equal(missing.status, 404);
 
-  const wrongMethod = await fetch(`${base}/users/42`, { method: "DELETE" });
+  const wrongMethod = await fetch(`${base}/api/users/42`, { method: "DELETE" });
   assert.equal(wrongMethod.status, 405);
 
-  const malformed = await fetch(`${base}/users`, {
+  const malformed = await fetch(`${base}/api/users`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: "{bad json"
