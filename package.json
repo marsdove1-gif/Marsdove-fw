@@ -1,55 +1,42 @@
 {
   "name": "marsdove-framework",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": false,
-  "description": "A browser-native JavaScript framework with a configurable design system, router, state management, plugins, and optional server-side SEO support.",
+  "description": "A browser-native JavaScript UI framework with reusable components, dynamic routing, state management, and an optional Node.js API server.",
   "type": "module",
   "scripts": {
     "dev": "node server/index.js",
     "start": "node server/index.js",
     "check": "node scripts/check.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test:api": "node scripts/api-smoke.mjs"
   },
-  "keywords": [
-    "framework",
-    "dom",
-    "components",
-    "router",
-    "store",
-    "plugins",
-    "browser-native",
-    "ecommerce"
-  ],
+  "keywords": ["javascript", "framework", "dom", "components", "router", "state-management", "api", "browser-native"],
   "author": "Marsdove",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
-    "./ecommerce": "./src/plugins/ecommerce/index.js",
     "./server": "./server/createServer.js",
+    "./server/api": "./server/api/index.js",
     "./styles.css": "./styles/core.css",
     "./package.json": "./package.json"
   },
-  "engines": {
-    "node": ">=20"
-  },
-  "homepage": "https://github.com/marsdove1-gif/Marsdove",
+  "engines": { "node": ">=20" },
+  "homepage": "https://github.com/marsdove1-gif/Marsdove-fw",
   "repository": {
     "type": "git",
-    "url": "https://github.com/marsdove1-gif/Marsdove.git"
+    "url": "https://github.com/marsdove1-gif/Marsdove-fw.git"
   },
-  "bugs": {
-    "url": "https://github.com/marsdove1-gif/Marsdove/issues"
-  },
+  "bugs": { "url": "https://github.com/marsdove1-gif/Marsdove-fw/issues" },
   "files": [
     "src/index.js",
+    "src/core/",
     "src/framework/",
     "src/components/",
-    "src/router/",
-    "src/plugins/ecommerce/",
-    "src/services/",
-    "src/helpers/",
-    "src/runtime/",
-    "src/data/",
+    "src/router/md-router.js",
+    "src/router/routes.js",
+    "src/api/",
+    "src/utils/",
     "server/",
     "styles/",
     "README.md",
@@ -58,7 +45,5 @@
     "NPM.md",
     "LICENSE"
   ],
-  "publishConfig": {
-    "access": "public"
-  }
+  "publishConfig": { "access": "public" }
 }
