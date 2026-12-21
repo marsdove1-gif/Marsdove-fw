@@ -46,3 +46,51 @@ The browser API client in `src/api` sends requests. The optional Node server API
 Use `createApiRouter()` to register GET, POST, PUT, PATCH and DELETE endpoints. Route handlers receive request, response, route params, query data and parsed body. Middleware is registered with `api.use(fn)`. Use `validateBody(body, rules)` for basic declarative validation. The router can be mounted into `createServer({ api, apiPrefix: "/api" })`.
 
 The server API module does not add authentication, authorization, persistence, CORS or rate limiting by assumption. Applications must implement and test these policies.
+
+
+## Stepper component
+
+Use `Stepper` for multi-stage workflows such as multi-step forms, onboarding, setup wizards, surveys, and documentation navigation. It manages the active step and Previous/Next/Finish controls without imposing CSS.
+
+```js
+import { Stepper, Div, Paragraph, Input } from "./marsdove/src/index.js";
+
+const wizard = Stepper({
+  steps: [
+    {
+      id: "personal",
+      title: "Personal information",
+      content: () => Div({}, Input({ name: "fullName", placeholder: "Full name" })),
+      validate: () => Boolean(document.querySelector("[name=fullName]")?.value.trim())
+    },
+    {
+      id: "account",
+      title: "Account details",
+      content: () => Div({}, Input({ name: "email", type: "email", placeholder: "Email" }))
+    },
+    {
+      id: "review",
+      title: "Review",
+      content: () => Paragraph({}, "Review your information before finishing.")
+    }
+  ],
+  onChange: (index, step, previousIndex) => {
+    console.log("Step changed", { index, step, previousIndex });
+  },
+  onFinish: () => console.log("Workflow completed")
+});
+
+document.querySelector("#root").append(wizard);
+
+// Programmatic navigation:
+wizard.goTo(1);
+wizard.previous();
+wizard.next();
+console.log(wizard.getCurrentStep());
+```
+
+Each step requires `content`, which can be a DOM Node or a function returning a DOM Node. Optional `title`, `description`, and `validate` properties are supported. A validator may be synchronous or asynchronous; returning `false` prevents moving forward. The final Next action becomes Finish and calls `onFinish`.
+
+Options include `initialStep`, `showProgress`, `labels: { previous, next, finish }`, `onChange`, `onFinish`, `className`, and standard DOM properties. The returned root element exposes `next()`, `previous()`, `goTo(index)`, and `getCurrentStep()`.
+
+The component supplies structural class names only. Add your own styles for `.md-stepper`, `.md-stepper-progress`, `.md-stepper-indicator`, `.md-stepper-content`, and `.md-stepper-navigation`.
