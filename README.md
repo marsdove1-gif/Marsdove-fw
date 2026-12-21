@@ -81,6 +81,7 @@ src/
 │   │   └── inputs/
 │   ├── list/
 │   ├── media/
+│   ├── navigation/     # stepper and multi-stage navigation
 │   ├── overlays/
 │   ├── page/
 │   └── typography/
