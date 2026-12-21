@@ -38,6 +38,9 @@ export { default as Checkbox } from "./form/inputs/Checkbox.js";
 export { default as CheckboxInput } from "./form/inputs/CheckboxInput.js";
 export { default as FileInput } from "./form/inputs/FileInput.js";
 
+// Navigation and workflow components
+export { default as Stepper } from "./navigation/Stepper.js";
+
 // Lists
 export { default as List } from "./list/List.js";
 export { default as ListContent } from "./list/ListContent.js";
