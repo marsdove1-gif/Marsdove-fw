@@ -111,7 +111,7 @@ export default function Stepper({
             index < activeIndex ? "is-complete" : ""
           ].filter(Boolean).join(" "),
           role: "listitem",
-          ariaCurrent: index === activeIndex ? "step" : null,
+          attr: index === activeIndex ? { "aria-current": "step" } : {},
           text: item.title || `Step ${index + 1}`
         })
       ));
@@ -158,6 +158,7 @@ export default function Stepper({
         if (valid === false) return false;
       } finally {
         busy = false;
+        render();
       }
     }
 
